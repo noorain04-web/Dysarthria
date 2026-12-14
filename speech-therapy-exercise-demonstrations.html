@@ -213,7 +213,7 @@ g.fillStyle='#12343b';g.beginPath();g.arc(X(u),Y(lung),7,0,7);g.fill();
 const c=(lang==='hi'?demoText(s.cue):s.cue)+(s.timer?'  '+(f*s.d).toFixed(0)+' s':'');if($('cue').textContent!==c)$('cue').textContent=c;
 if(s.st!==cur){cur=s.st;[...$('steps').children].forEach((li,j)=>li.setAttribute('aria-current',j===cur))}}
 
-let lang='en';
+let lang=(new URLSearchParams(window.location.search).get('lang')==='hi'?'hi':'en');
 const hiDemo={
 'Diaphragmatic breathing':{title:'डायाफ्राम से साँस लेना',steps:['सीधे और आराम से बैठें। एक हाथ छाती पर और दूसरा पेट पर रखें।','नाक से साँस लें और पेट को थोड़ा बाहर आने दें।','धीरे साँस छोड़ें और पेट को सामान्य होने दें।','छाती और कंधों को यथासंभव स्थिर रखें।'],dose:'दिन में 2–3 बार, 5–10 साँसें।'},
 'Controlled exhalation':{title:'नियंत्रित साँस छोड़ना',steps:['धीरे और सहज साँस लें।','होंठ ऐसे सिकोड़ें जैसे गर्म पेय ठंडा कर रहे हों।','हवा को पतली और समान धारा में बाहर छोड़ें।','पूरी हवा खत्म होने से पहले रुकें।'],dose:'5 बार दोहराएँ।'},
