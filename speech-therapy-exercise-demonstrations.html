@@ -289,7 +289,7 @@ Object.assign(hiUi,{
  'and listened to the birds for a while.':'और कुछ देर पक्षियों की आवाज़ सुनी।',
  'Then I got ready for the day.':'फिर मैं दिन के लिए तैयार हुआ/हुई।'
 });
-function demoText(text){if(lang!=='hi')return text;return hiUi[text]||text}
+function demoText(text){if(lang!=='hi')return text;if(typeof text!=='string')return text;if(hiUi[text])return hiUi[text];if(text.includes('  /  '))return text.split('  /  ').map(part=>hiUi[part]||part).join('  /  ');return text}
 function localizedExercise(e){return lang==='hi'?hiDemo[e.name]||{title:e.name,steps:e.steps,dose:e.dose}:{title:e.name,steps:e.steps,dose:e.dose}}
 
 function choose(n){i=(n+E.length)%E.length;t=0;cur=-1;build();const e=E[i],loc=localizedExercise(e),[g0,num]=grp(i);$('title').textContent=(lang==='hi'?hiGroups[grp(i)[0]==='Breathing'?0:grp(i)[0]==='Voice'?1:grp(i)[0]==='Resonance'?2:grp(i)[0]==='Articulation'?3:4]:g0)+' '+num+'. '+loc.title;cv.setAttribute('aria-label',(lang==='hi'?'एनिमेटेड अभ्यास प्रदर्शन: ':'Animated demonstration: ')+loc.title);
