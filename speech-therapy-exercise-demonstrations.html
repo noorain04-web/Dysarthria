@@ -1,0 +1,228 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Speech therapy exercise demonstrations</title>
+<meta name="claude:search" content="Animated human figure demonstrations of 8 breathing-for-speech, 9 voice, 7 resonance, 12 articulation and 8 prosody therapy exercises. Pick an exercise, watch the mouth, breathing and timing guide, and follow the written steps.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f7;--panel:#fff;--stage:#dcebec;--ink:#12343b;--mute:#4d6a70;--line:#bfd4d6;--acc:#0b6e75;--on:#fff;--warn:#8a4b00;--warnbg:#fff1d6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1d21;--panel:#152a30;--stage:#213b42;--ink:#e4f0f1;--mute:#a3bec3;--line:#35545b;--acc:#6fcbd0;--on:#08282c;--warn:#ffd48a;--warnbg:#3a2c12;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1d21;--panel:#152a30;--stage:#213b42;--ink:#e4f0f1;--mute:#a3bec3;--line:#35545b;--acc:#6fcbd0;--on:#08282c;--warn:#ffd48a;--warnbg:#3a2c12;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',Verdana,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:250px 1fr}
+header{grid-column:1/-1}h1{margin:0;font-size:1.6rem}header p{margin:4px 0 0;color:var(--mute)}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc)}
+nav{display:flex;flex-direction:column;gap:4px}nav button{text-align:left;line-height:1.3}nav b{margin-top:8px}
+[aria-current=true]{background:var(--acc)!important;color:var(--on)!important;border-color:var(--acc)!important}
+#pick{display:none;width:100%}
+canvas{width:100%;height:auto;background:var(--stage);border-radius:14px;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#cue{font-size:1.2rem;font-weight:700;min-height:1.8em;margin:8px 0 0}
+ol{padding:0;list-style:none;counter-reset:s;display:grid;gap:6px}
+ol li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px 8px 40px;position:relative}
+ol li::before{content:counter(s);position:absolute;left:14px;font-weight:700}
+ol li.click{cursor:pointer}
+.stop{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px}
+h2{margin:0 0 8px;font-size:1.3rem}
+@media(max-width:760px){main{grid-template-columns:1fr}nav{display:none}#pick{display:block}}
+
+/* Embedded exercise panel: retain the original animated human demonstration and written steps. */
+html,body{margin:0!important;padding:0!important;background:#f3f7f7!important}
+main{max-width:none!important;padding:10px!important;display:block!important}
+header,main>div:first-of-type,.bar,.stop{display:none!important}
+section{width:100%!important}
+canvas{max-height:62vh;object-fit:contain}
+</style></head><body><main>
+<header><h1>Speech therapy exercise demonstrations</h1><p>Use these with the plan your speech therapist gave you. Sit tall, relax your shoulders and use a comfortable voice.</p></header>
+<div><nav id="nav"></nav><select id="pick" aria-label="Choose exercise"></select></div>
+<section>
+<h2 id="title"></h2>
+<canvas id="c" width="600" height="500" role="img"></canvas>
+<p id="cue"></p>
+<div class="bar"><button id="play"></button><button id="prev">Previous</button><button id="next">Next</button>
+<label>Level <select id="lvl"><option value="0">1 gentle</option><option value="1">2 medium</option><option value="2">3 harder</option></select></label>
+<label>Speed <input id="spd" type="range" min="0.4" max="1.4" step="0.1" value="1"></label></div>
+<ol id="steps"></ol>
+<p id="dose"></p>
+<p class="stop" id="stop"></p>
+<p class="stop"><b>Get your voice box examined</b> before starting voice therapy, and if hoarseness lasts 4 weeks. <b>Get emergency care</b> for trouble breathing, or sudden slurred speech or weakness.</p>
+</section></main>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
+const D=Math.PI/180,sin=Math.sin,cos=Math.cos;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a),nor=a=>mul(a,1/(len(a)||1));
+const Ry=(v,a)=>[v[0]*cos(a)+v[2]*sin(a),v[1],-v[0]*sin(a)+v[2]*cos(a)];
+const Rx=(v,a)=>[v[0],v[1]*cos(a)-v[2]*sin(a),v[1]*sin(a)+v[2]*cos(a)];
+const Rz=(v,a)=>[v[0]*cos(a)-v[1]*sin(a),v[0]*sin(a)+v[1]*cos(a),v[2]];
+let cam=0,zoom=3.4,oy=520,ox=300;
+const view=p=>Ry(p,-0)&&[p[0]*cos(cam)+p[2]*sin(cam),p[1],-p[0]*sin(cam)+p[2]*cos(cam)];
+const pr=p=>{const q=view(p);return[ox+q[0]*zoom,oy-(q[1]-q[2]*.12)*zoom,q[2]]};
+function shade(c,k){const n=parseInt(c.slice(1),16);return'rgb('+[16,8,0].map(s=>Math.max(0,Math.min(255,((n>>s)&255)*k|0)))+')'}
+function cap(a,b,r1,r2,c){const A=pr(a),B=pr(b),R=r1*zoom,S=r2*zoom,an=Math.atan2(B[1]-A[1],B[0]-A[0]),n=an+Math.PI/2,m=Math.max(R,S),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+const G=g.createLinearGradient(mx+cos(n)*m,my+sin(n)*m,mx-cos(n)*m,my-sin(n)*m);G.addColorStop(0,shade(c,.75));G.addColorStop(.45,shade(c,1.12));G.addColorStop(1,shade(c,.82));
+g.fillStyle=G;g.beginPath();g.arc(A[0],A[1],R,an+Math.PI/2,an-Math.PI/2);g.arc(B[0],B[1],S,an-Math.PI/2,an+Math.PI/2);g.closePath();g.fill()}
+function poly(pts,fill,stroke){g.beginPath();pts.map(pr).forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}}
+function line(a,b,c,w,dash){const A=pr(a),B=pr(b);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.setLineDash(dash||[]);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.setLineDash([])}
+function ik(a,b,l1,l2,h){let v=sub(b,a),d=Math.min(len(v),l1+l2-.01);d=Math.max(d,Math.abs(l1-l2)+.01);const n=nor(v),x=(l1*l1-l2*l2+d*d)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x)),p=nor(sub(h,mul(n,dot(h,n))));return[add(a,add(mul(n,x),mul(p,y))),add(a,mul(n,d))]}
+const base={p:[0,89,0],turn:0,lean:0,side:0,twist:0,hy:0,hp:0,lf:[10,6,0],rf:[-10,6,0],lh:[22,-55,3],rh:[-22,-55,3],br:0,smile:1};
+function person(P,o={}){
+const T=v=>Ry(Rx(Rz(Ry(v,P.twist*D),P.side*D),P.lean*D),P.turn*D),H=v=>T(Ry(Rx(v,P.hp*D),P.hy*D));
+const pel=P.p,neck=add(pel,T([0,50,0])),ch=add(pel,T([0,36,0])),waist=add(pel,T([0,16,0])),head=add(neck,add(T([0,6,0]),H([0,10,1])));
+const shirt=o.shirt||'#2f8f8a',pants='#35476b',skin=o.skin||'#c98d68',hair=o.hair||'#2b1d18',items=[];
+const put=(pts,fn,bias=0)=>items.push({z:pts.reduce((s,p)=>s+view(p)[2],0)/pts.length+bias,fn});
+[[1,P.lf,P.lh,P.lw],[-1,P.rf,P.rh,P.rw]].forEach(([s,foot,hl,hw])=>{
+const hip=add(pel,T([9*s,0,0])),[kn,an]=ik(hip,foot,43,42,T([0,0,1]));
+put([hip,kn],()=>cap(hip,kn,8,5.6,pants));put([kn,an],()=>cap(kn,an,5.6,3.6,pants));
+const toe=add(an,Ry([s,-2,13],P.turn*D));put([an,toe],()=>cap(an,toe,4,3.4,'#e8e4de'),.5);
+const sh=add(neck,T([17*s,-6,0])),target=hw||add(neck,T(hl)),[el,wr]=ik(sh,target,30,28,T([s,-.4,-.7]));
+put([sh,el],()=>{cap(sh,el,5,3.7,skin);cap(sh,add(sh,mul(sub(el,sh),.55)),5.8,4.7,shirt)});
+put([el,wr],()=>{cap(el,wr,3.7,2.4,skin);cap(wr,add(wr,mul(nor(sub(wr,el)),6)),2.9,2,skin)})});
+put([pel,ch,neck],()=>{const b=P.br*2.5,bl=P.bl||0;cap(add(pel,T([0,14,3+bl*5])),add(pel,T([0,19,3+bl*5])),9+bl*2,9+bl*2,shirt);cap(add(pel,T([5,0,0])),add(pel,T([-5,0,0])),9,9,pants);cap(pel,waist,12,10.5,shirt);cap(waist,ch,10.5,13.5+b,shirt);cap(ch,add(neck,T([0,-7,0])),13.5+b,10,shirt);cap(add(neck,T([12,-6,0])),add(neck,T([-12,-6,0])),6.5,6.5,shirt);cap(neck,add(neck,T([0,8,1])),4.6,4.2,skin)});
+put([head],()=>{
+const at=(x,y,z)=>add(head,H([x*9.4,y*11.8,z*10])),face=(x,y)=>[x,y,Math.sqrt(Math.max(0,1-x*x-y*y))],nz=(x,y,z)=>view(H([x,y,z]))[2];
+const C=pr(head),R=10.3*zoom,G=g.createRadialGradient(C[0]-R*.3,C[1]-R*.4,2,C[0],C[1],R*1.3);G.addColorStop(0,shade(skin,1.15));G.addColorStop(1,shade(skin,.8));
+g.fillStyle=G;g.beginPath();g.ellipse(C[0],C[1],R*.95,R*1.12,0,0,7);g.fill();
+g.fillStyle=hair;for(let i=0;i<420;i++){const y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y),a=i*2.39996,x=r*cos(a),z=r*sin(a);if((y>.68||(z<.15&&y>-.35)||(z<-.45&&y>-.7))&&nz(x,y,z)>-.12){const q=pr(at(x,y,z));g.beginPath();g.arc(q[0],q[1],2.1*zoom,0,7);g.fill()}}
+[-1,1].forEach(s=>{if(nz(s,0,0)>-.15){const q=pr(at(s*1.02,-.05,-.05));g.fillStyle=shade(skin,.9);g.beginPath();g.ellipse(q[0],q[1],2*zoom,3*zoom,0,0,7);g.fill()}});
+[-1,1].forEach(s=>{const e=face(s*.38,.05),f=nz(...e);if(f>.15){const q=pr(at(...e)),w=Math.min(1,f+.15);g.fillStyle='#fff';g.beginPath();g.ellipse(q[0],q[1],2.3*zoom*w,1.35*zoom,0,0,7);g.fill();g.fillStyle='#241610';g.beginPath();g.arc(q[0]+(P.ex||0)*1.2*zoom*w,q[1]-(P.ey||0)*zoom,.95*zoom,0,7);g.fill();line(at(...face(s*.22,.26)),at(...face(s*.56,.25)),hair,1.8)}});
+if(nz(0,-.1,1)>0){line(at(0,.08,.99),at(0,-.22,1.17),shade(skin,.68),2.5);line(at(0,-.22,1.17),at(.1,-.27,.98),shade(skin,.68),2.5)}
+if(nz(0,-.5,.85)>.1){if(P.mo>.05){const q=pr(at(...face(0,-.52)));g.fillStyle='#4a1c1c';g.strokeStyle='#8d4a44';g.lineWidth=2.5;g.beginPath();g.ellipse(q[0],q[1],2.7*zoom*P.mw,.4*zoom+2.1*zoom*P.mo,0,0,7);g.fill();g.stroke()}else{line(at(...face(-.25,-.5)),at(...face(0,-.53)),'#8d4a44',3);line(at(...face(0,-.53)),at(...face(.25,-.5)),'#8d4a44',3)}}},3);
+return{items,head,neck,H}}
+function draw(figs){figs.flatMap(f=>f.items).sort((a,b)=>a.z-b.z).forEach(i=>i.fn())}
+function box(x1,x2,y1,y2,z1,z2,c){const v=(x,y,z)=>[x,y,z],side=cos(cam)>=0?z2:z1,xs=sin(cam)>0?x1:x2;
+poly([v(x1,y1,side),v(x2,y1,side),v(x2,y2,side),v(x1,y2,side)],shade(c,.85));poly([v(xs,y1,z1),v(xs,y1,z2),v(xs,y2,z2),v(xs,y2,z1)],shade(c,.72));poly([v(x1,y2,z1),v(x2,y2,z1),v(x2,y2,z2),v(x1,y2,z2)],shade(c,1.08))}
+function legs(x1,x2,z1,z2,h){[x1,x2].forEach(x=>[z1,z2].forEach(z=>line([x,0,z],[x,h,z],'#6d5a48',5)))}
+function chair(){legs(-20,20,-24,12,45);box(-22,22,43,48,-27,14,'#a87b55');box(-22,22,62,95,-29,-25,'#a87b55');line([-20,48,-27],[-20,66,-27],'#6d5a48',5);line([20,48,-27],[20,66,-27],'#6d5a48',5)}
+function bed(z1){legs(-30,30,z1+4,90,44);box(-33,33,42,55,z1,95,'#9fb8d4')}
+function rail(z,w=38){[-w,w].forEach(x=>line([x,0,z],[x,95,z],'#8a949b',5));line([-w,95,z],[w,95,z],'#a9763f',9)}
+
+const E=[],ex=(name,steps,dose,make,o={})=>E.push(Object.assign({name,steps,dose,make},o));
+const S=(d,k,st,cue,o={})=>Object.assign({d,k,st,cue},o);
+const V={a:[1,1],e:[.5,1.3],i:[.25,1.35],o:[.75,.65],u:[.4,.45],s:[.12,1.2],p:[.22,.35],m:[0,1]};
+const inh=(st,d=2.5,cue='Breathe in gently')=>S(d,'i',st,cue);
+const say=(st,txt,d,o)=>S(d||Math.max(1.2,txt.split(' ').length*.5),'v',st,'Speak',Object.assign({txt},o));
+ex('Diaphragmatic breathing',['Sit tall. One hand on your chest, one on your tummy.','Breathe in through your nose. Let your tummy move out.','Breathe out slowly. Let your tummy fall.','Keep your chest and shoulders quiet.'],'5–10 breaths, 2–3 times a day.',L=>[inh(1,3+L*.5,'In through your nose, tummy out'),S(4+L,'o',2,'Out slowly, tummy in'),S(1.5,'r',3,'Shoulders relaxed')],{hands:1});
+ex('Controlled exhalation',['Breathe in gently.','Purse your lips as if cooling a drink.','Let the air out in a thin, even stream.','Stop before you run completely out of air.'],'5 repetitions.',L=>[inh(0),S(.8,'r',1,'Purse your lips',{m:'p'}),S(5+L*2,'o',2,'Blow steadily',{m:'p'}),S(2,'r',3,'Rest')],{hands:1});
+ex('Sustained exhalation',['Breathe in low and easy.','Make a long, even “sss” sound.','Keep the hiss the same strength from start to end.','Stop before you strain, then rest.'],'5 repetitions. Note your longest comfortable time.',L=>[inh(0),S(6+L*4,'o',1,'ssssss',{m:'s',timer:1}),S(3,'r',3,'Rest')],{hands:1});
+ex('Speak immediately after inhalation',['Breathe in gently.','Start speaking as soon as the breath turns. Do not hold it.','Relax and take the next breath.'],'10 words or short greetings.',L=>['Hello','Good morning','How are you?'].flatMap(w=>[inh(0,2),say(1,w,1.5+L*.3),S(1.5,'r',2,'Relax')]));
+ex('One breath, one phrase',['Read the phrase silently first.','Take one comfortable breath.','Say the whole phrase on that breath.','Pause and reset.'],'10 phrases.',L=>[['I am here','Please sit down','See you soon'],['I would like some water','Can you help me please','The weather is nice today'],['I am going to the market this evening','Please call me when you reach home','We can have lunch together on Sunday']][L].flatMap(p=>[S(2,'r',0,'Read it silently',{txt:p}),inh(1,2),say(2,p),S(1.5,'r',3,'Pause')]));
+ex('Breath-group planning',['Look for the slashes: they mark where to breathe.','Breathe in at each slash.','Say only that group.','Do not squeeze out extra words.'],'Read each sentence 3 times.',L=>{const p=[['I woke up early','made some tea','and sat outside'],['After breakfast I went out','to buy fresh vegetables','for the evening meal'],['When the rain finally stopped','we walked down to the park near our house','and watched the children playing']][L],all=p.join('  /  ');return[S(3,'r',0,'Plan your breaths',{txt:all}),...p.flatMap(x=>[inh(1,2,'/ Breathe'),say(2,x)]),S(2,'r',3,'Finished')]});
+ex('Short-to-long phrase practice',['Start with one word on one breath.','Add a few words each time.','Keep your voice just as clear at the end.','If your voice fades, go back one length.'],'3 rounds.',L=>['Tea','A cup of tea','I would like a cup of tea','I would like a hot cup of tea please','I would like a hot cup of tea with a little milk please'].slice(0,3+L).flatMap((p,n)=>[inh(n?1:0,2),say(n?1:0,p),S(1.5,'r',n>2?3:2,'Check your voice')]));
+ex('Breath and speech coordination',['Speak in natural groups.','Breathe at the pauses, before you run out.','Keep an easy, unhurried pace.','Rest if you feel light-headed or tense.'],'1–3 minutes of reading or talking.',L=>['Today I want to tell you about my morning.','I got up, opened the window,','and listened to the birds for a while.','Then I got ready for the day.'].flatMap((p,n)=>[inh(1,2.4-L*.4),say(0,p),S(.6,'r',2,'Easy pace')]).concat(S(3,'r',3,'Rest')));
+const nV=E.length;
+ex('Sustained vowel',['Breathe in comfortably.','Open your mouth and say “aaa” in your usual pitch.','Hold it steady without pushing.','Stop while you still have a little air.'],'5 repetitions.',L=>[inh(0),say(1,'aaaaaaa',5+L*3,{m:'a',timer:1}),S(3,'r',3,'Rest')]);
+ex('Sustained vowel series',['Breathe in before each vowel.','Say a, e, i, o, u, one at a time.','Watch the mouth shape and copy it.','Keep the same easy voice for each.'],'3 rounds.',L=>[['a','aaa (as in father)'],['e','ehh (as in bed)'],['i','eee (as in see)'],['o','ohh (as in go)'],['u','ooo (as in moon)']].flatMap(([m,w])=>[inh(0,1.8),say(1,w,3+L*1.5,{m,timer:1}),S(1,'r',3,'Relax')]));
+ex('Gentle voice onset',['Breathe in.','Let a little air out first, like a sigh: “hhh”.','Slide softly into the voice: “hhaaa”.','No hard or sudden start.'],'5 of each sound.',L=>[['haaa','a'],['hooo','o'],['heee','i']].flatMap(([w,m])=>[inh(0),S(1,'o',1,'hhh…',{m,to:.85}),say(2,w,2.5+L,{m,soft:1}),S(2,'r',3,'Stay relaxed')]));
+ex('Yawn-sigh voice',['Open your mouth and start a relaxed, easy yawn.','Feel your throat open as you breathe in.','Sigh out softly on “haaah”, letting your pitch fall.','Relax your jaw and shoulders, then rest.'],'5 gentle repetitions.',L=>[S(3,'i',0,'Yawn gently',{m:'a'}),S(.6,'r',1,'Throat open and loose',{m:'o'}),say(2,'haaaaah',3+L,{m:'a',p:[.75,.25],soft:1}),S(2.5,'r',3,'Relax')],{meter:1});
+ex('Gentle humming',['Breathe in comfortably.','Close your lips, teeth slightly apart.','Hum “mmm” softly at an easy pitch.','Feel the buzz at your lips and nose, then rest.'],'5–10 hums.',L=>[inh(0),S(.8,'r',1,'Lips together, jaw loose',{m:'m'}),say(2,'mmmmmm',4+L*2,{m:'m',n:1,timer:1}),S(2.5,'r',3,'Notice the buzz, then relax')]);
+ex('Voiced syllable practice',['Breathe in.','Hum “mmm” and feel a buzz at your lips.','Say the syllables in a smooth chain.','Keep your jaw and neck loose.'],'5 chains of each.',L=>['ma','mee','moo'].flatMap(x=>[inh(0),say(1,'mmm',1.5,{m:'m'}),say(2,Array(3+L*2).fill(x).join(' '),0,{}),S(1.5,'r',3,'Loosen your jaw')]));
+ex('Functional phrase voice practice',['Picture who you are talking to.','Breathe in.','Say the phrase clearly at a comfortable loudness.','Check: did it feel easy?'],'10 phrases you use every day.',L=>['Good morning','My name is…','Can you repeat that?','I will call you back','Thank you very much'].slice(0,3+L).flatMap(p=>[S(1.5,'r',0,'Picture your listener',{txt:p}),inh(1,2),say(2,p),S(1.5,'r',3,'Did it feel easy?')]));
+ex('Pitch and loudness variation',['Breathe in.','Glide gently from a low note to a higher one.','Glide back down.','Say “aaa” soft, then a little louder. Never shout.'],'3–5 of each.',L=>{const w=.2+L*.1;return[inh(0),say(1,'ooo, going up',4,{m:'o',p:[.5-w,.5+w]}),inh(0),say(2,'ooo, going down',4,{m:'o',p:[.5+w,.5-w]}),inh(0),say(3,'aaa, soft to medium',4,{m:'a',l:[.25,.55+L*.1]}),S(2,'r',3,'Rest')]},{meter:1});
+ex('Reading with voice monitoring',['Read one line at a time.','Breathe at the end of each line.','Watch the meters: stay in the middle zone.','Stop and notice any strain or roughness.'],'2–5 minutes. Record yourself to compare.',L=>['The sun rose slowly over the fields.','A farmer walked along the narrow path.','He greeted his neighbour with a smile,','and they talked about the coming harvest.'].slice(0,2+L).flatMap(p=>[inh(1,2),say(0,p),S(1,'r',2,'Still comfortable?')]).concat(S(3,'r',3,'Notice how your throat feels')),{meter:1});
+const nR=E.length;
+const N={m:[0,1],n:[.25,1],ng:[.45,1]},res={res:1},nas=(st,txt,m,d=3)=>say(st,txt,d,{n:1,m}),oral=(st,txt,m,d)=>say(st,txt,d,m?{m}:{});
+ex('Oral and nasal sound awareness',['Say a nasal sound, “mmm”. Feel the buzz in your nose.','Say an oral sound, “aaa”. Air and sound come from your mouth.','Touch the side of your nose and compare.','Name each sound: nose or mouth?'],'5 pairs.',L=>[['mmm','m','aaa','a'],['nnn','n','eee','i'],['nnng','ng','ooo','o']].slice(0,1+L).flatMap(([a,am,b,bm])=>[inh(2),nas(0,a+' (nose)',am),inh(2),oral(1,b+' (mouth)',bm,3),S(2,'r',3,'Nose or mouth?')]),res);
+ex('Alternating nasal and oral sounds',['Breathe in.','Say “mmm”, then open into “ba”.','Alternate smoothly between nose and mouth.','Slow down if the two sound the same.'],'5 chains of each pair.',L=>[['m','ba'],['n','da'],['m','pa']].flatMap(([m,o])=>[inh(0),...Array(2+L).fill().flatMap(()=>[nas(1,m+m+m,m,1.4),oral(2,o,'a',1)]),S(1.5,'r',3,'Did they sound different?')]),res);
+ex('Pressure consonant syllables',['Breathe in.','Close your lips or tongue and build up air in your mouth.','Release it forward: “pa”, “ta”, “ka”.','Check that no air comes down your nose.'],'10 of each syllable.',L=>['pa','ta','ka','ba','da','ga'].slice(0,3+L*1.5|0).flatMap(x=>[inh(0,2),S(.8,'r',1,'Hold the air in your mouth',{m:'m'}),oral(2,Array(3+L).fill(x).join(' '),0),S(1.5,'r',3,'Any air from your nose?')]),res);
+ex('Pressure consonant words',['Look at the word.','Breathe in.','Say it with a crisp first sound, air through the mouth.','Listen and check before the next word.'],'10–20 words.',L=>[['pop','baby','toe','cake'],['paper','table','kitchen','puppy'],['butterfly','teapot','basket','popcorn']][L].flatMap(w=>[S(1.5,'r',0,'Look',{txt:w}),inh(1,2),oral(2,w,0,1.6),S(2,'r',3,'Clear and from the mouth?')]),res);
+ex('Oral sentence practice',['Read the sentence. It has no m, n or ng.','Breathe in.','Say it with your voice and air coming from your mouth.','Check, then try again more slowly if needed.'],'Each sentence 3–5 times.',L=>[['Pat the puppy','Get a big box'],['Bob had a cup of tea','Kate took the bus to the shops'],['The girl put the blue book back','We will pick up fresh bread after work']][L].flatMap(w=>[S(2.5,'r',0,'Read it',{txt:w}),inh(1,2),oral(2,w,0),S(2,'r',3,'Check')]),res);
+ex('Nasal emission awareness with feedback',['Hold a small cool mirror just under your nose.','Say “mmm”: the mirror fogs, showing air from the nose.','Wipe it. Say “pa pa pa” or “sss”.','Aim for no fog on these mouth sounds. Remove the mirror before breathing in or out through your nose.'],'5–10 trials.',L=>[['pa pa pa',0],['sssss','s'],['Sit by the sea',0]].slice(0,2+L).flatMap(([w,m])=>[inh(0),nas(1,'mmm (test)','m',2.5),S(1.5,'r',2,'Wipe the mirror'),inh(0),oral(2,w,m,2.5),S(2.5,'r',3,'Mirror clear?')]),{res:1,tool:'mirror'});
+ex('See-Scape or airflow feedback practice',['Place the soft nose tip of the tube gently at one nostril.','Say “mmm” and watch the float rise.','Now say a mouth sound. Try to keep the float down.','Clean the nose tip after use.'],'5–10 trials per sound.',L=>[['pa pa pa',0],['ta ta ta',0],['sssss','s'],['Take a seat',0]].slice(0,2+L).flatMap(([w,m])=>[inh(0),nas(1,'mmm (test)','m',2.5),S(1,'r',0,'Float settles'),inh(2),oral(2,w,m,2.5),S(2,'r',2,'Did the float stay down?')]),{res:1,tool:'scope'});
+function path(pts,c,w,fill){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(...q):g.moveTo(...q));if(fill){g.fillStyle=c;g.fill()}else{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.stroke()}}
+function velum(down,air,u){boxf(10,92,172,190,'rgba(255,255,255,.96)');txt('Inside view',96,111,'#12343b',14,'center');
+path([[40,240],[40,150],[70,122],[120,125],[132,150],[162,178],[140,186],[140,196],[150,202],[138,208],[150,215],[136,240],[105,245],[100,262],[70,262],[68,240]],'#eac2a4',0,1);
+path([[76,158],[128,158],[152,177],[132,182],[84,174]],'#8a4a4a',0,1);path([[68,262],[68,196],[76,176],[92,188],[140,192],[136,214],[94,218],[88,262]],'#8a4a4a',0,1);
+path([[140,181],[94,180]],'#c9736f',7);path([[94,180],down?[88,202]:[68,172]],'#d9368b',8);
+if(air){const route=down?[[78,255],[76,190],[86,164],[128,165],[168,178]]:[[78,255],[80,196],[110,203],[172,204]];for(let k=0;k<5;k++){let f=(u*.8+k/5)%1;if(air<0)f=1-f;const h=f*(route.length-1),j=h|0,a=route[j],b=route[j+1]||a;g.fillStyle='#1d86c4';g.beginPath();g.arc(a[0]+(b[0]-a[0])*(h-j),a[1]+(b[1]-a[1])*(h-j),4,0,7);g.fill()}}
+txt(down?'Soft palate lowered':'Soft palate raised',96,277,'#b0246d',14,'center')}
+function tool(kind,on,f,nose){const h=on?Math.sin(Math.min(1,f*3)*1.57):0;if(kind==='mirror'){const x=nose[0]+4,y=nose[1]+5;path([[x,y+2],[x+75,y+12]],'#56636a',7);boxf(x-10,y-4,36,9,'#b9dce8');if(on){g.fillStyle=`rgba(255,255,255,${h})`;g.beginPath();g.ellipse(x+8,y,17*h+1,7,0,0,7);g.fill()}
+boxf(430,130,158,116,'#fff');txt('Mirror check',509,150,'#12343b',14,'center');boxf(459,160,100,60,'#9fcbdc');if(on){g.fillStyle=`rgba(255,255,255,${h})`;g.beginPath();g.ellipse(509,190,42*h+1,24*h+1,0,0,7);g.fill()}txt(on?'Fog: nose air':'Clear',509,238,'#12343b',14,'center')}
+else{g.strokeStyle='#56636a';g.lineWidth=3;g.beginPath();g.moveTo(...nose);g.bezierCurveTo(nose[0]+40,nose[1]+90,440,340,500,320);g.stroke();boxf(482,120,36,200,'rgba(255,255,255,.9)');g.strokeStyle='#33474d';g.lineWidth=2;g.strokeRect(482,120,36,200);boxf(486,296-h*140,28,18,'#d9368b');txt(on?'Float up: nose air':'Float down',500,340,'#12343b',14,'center')}}
+const nA=E.length,art={art:1};
+const PL={p:[0,1,'Lips together'],t:[.35,1,'Tongue tip behind top teeth'],k:[.5,1,'Back of tongue up'],s:[.15,1.2,'Tongue tip near ridge, teeth close'],f:[.14,1,'Top teeth on lower lip'],a:[1,1,'Mouth open, tongue low'],i:[.3,1.35,'Lips spread, tongue high'],u:[.4,.45,'Lips rounded'],x:[.3,1,'Relaxed']};
+const LM={p:'p',b:'p',m:'p',t:'t',d:'t',n:'t',l:'t',k:'k',g:'k',c:'k',s:'s',z:'s',f:'f',v:'f',a:'a',e:'i',i:'i',y:'i',o:'u',u:'u',w:'u'};
+const sp=(st,txt,d,o)=>say(st,txt,d||Math.max(1.6,txt.length*.14),o);
+const drill=(list,st=2,d)=>list.flatMap(w=>[S(1.2,'r',0,'Look',{txt:w}),inh(1,1.6),sp(st,w,d),S(1.5,'r',3,'Check it')]);
+ex('Phonetic placement practice',['Look at the inside view for the sound.','Put your lips and tongue in that position, silently.','Make the sound.','Relax, then repeat. Use a mirror to compare.'],'5 tries per sound.',L=>['p','t','k','s','f'].slice(0,3+L).flatMap(c=>[S(2.5,'r',0,'Watch: '+PL[c][2],{c,txt:c}),S(2,'r',1,'Copy the position',{c,txt:c}),inh(2,1.5),sp(2,c+' '+c+' '+c,2.5),S(1.5,'r',3,'Relax')]),art);
+ex('Isolated consonant and vowel practice',['Look at the sound.','Breathe in.','Say it on its own, clearly.','Rest and repeat.'],'10 of each.',L=>drill(['a a a','i i i','u u u','p p p','t t t','k k k','s s s'].slice(0,5+L)),art);
+ex('CV and VC syllables',['Look at the pair.','Breathe in.','Join consonant and vowel: “pa”, then “ap”.','Speed up only if it stays clear.'],'5 chains each.',L=>drill(['pa pa pa','ap ap ap','ti ti ti','it it it','ku ku ku','uk uk uk'].slice(0,4+L)),art);
+ex('CVC word practice',['Read the word.','Breathe in.','Say the first, middle and last sounds.','Check the last sound was not dropped.'],'10–20 words.',L=>drill([['pat','cup','dog','bib'],['top','cake','bus','fit'],['desk','jump','milk','soft']][L]),art);
+ex('Bilabial, alveolar and velar sounds',['Lips: “pa”.','Tongue tip: “ta”.','Back of tongue: “ka”.','Chain them: “pa ta ka”.'],'5 rounds, slow before fast.',L=>[['pa pa pa',0],['ta ta ta',1],['ka ka ka',2],[Array(2+L).fill('pa ta ka').join(' '),3]].flatMap(([w,n])=>[inh(n,1.8),sp(n,w,3+L*.5),S(1.5,'r',n,'Rest')]),art);
+ex('Overarticulation',['Breathe in.','Open your mouth more than usual.','Exaggerate lip and tongue movements, without tension.','Finish every word ending.'],'10 phrases.',L=>drill(['Big blue boat','Take ten steps','Keep the cat back','Pack a picnic basket'].slice(0,2+L),2,4),{art:1,big:1});
+ex('Minimal-pair listening and speaking',['Listen: your partner says one word of the pair.','Point to the word you heard.','Say both words, making the difference clear.','Ask if your listener could tell them apart.'],'10 pairs.',L=>[['pat','bat'],['tea','key'],['sip','ship'],['fan','van']].slice(0,2+L).flatMap(([a,b],n)=>[S(2.5,'r',0,'Partner says one: listen',{txt:a+'   |   '+b}),S(2,'r',1,'Point to what you heard',{txt:n%2?b:a}),inh(2,1.6),sp(2,a,1.5,{}),S(.8,'r',2,'Now the other'),sp(2,b,1.5),S(2,'r',3,'Different enough?')]),art);
+ex('Multisyllabic word practice',['Look at the syllables.','Clap or tap once for each.','Say it slowly, syllable by syllable.','Join it into one smooth word.'],'10 words.',L=>[[['po ta to','potato'],['ba na na','banana']],[['com pu ter','computer'],['te le phone','telephone']],[['cal cu la tor','calculator'],['hel i cop ter','helicopter']]][L].flatMap(([a,b])=>[S(2,'r',0,'Look',{txt:a}),S(2,'r',1,'Tap the syllables',{txt:a}),inh(2,1.6),sp(2,a,3.5),inh(3,1.6),sp(3,b,2),S(1.5,'r',3,'Rest')]),art);
+ex('Functional phrase and sentence practice',['Think of when you would say it.','Breathe in.','Say it slowly and clearly.','Check that the listener would understand.'],'Each 3–5 times.',L=>['I need help','Please call my family','Can I have a glass of water','Could you say that again please'].slice(0,2+L).flatMap(w=>[S(2,'r',0,'Picture the situation',{txt:w}),inh(1,1.8),sp(2,w),S(1.5,'r',3,'Clear?')]),art);
+ex('Reading aloud',['Mark the pauses.','Breathe at each pause.','Read slowly, finishing each word.','Go back over any unclear word.'],'3–5 minutes.',L=>['The market opens early in the morning.','People carry baskets of fresh fruit.','A boy calls out the price of mangoes,','and his sister counts the change.'].slice(0,2+L).flatMap(w=>[inh(1,1.8),sp(2,w),S(1,'r',0,'Pause')]).concat(S(3,'r',3,'Any word to repeat?')),art);
+ex('Conversation and intelligibility practice',['Listen to the question.','Take a breath and plan your answer.','Answer in short, clear groups.','Ask your listener to repeat back what they heard.'],'5–10 minutes.',L=>[['What did you eat today?','I had rice and dal for lunch'],['What do you enjoy doing?','I like to walk in the park'],['Tell me about your family','My brother lives close to us']].slice(0,1+L).flatMap(([q,a])=>[S(3,'r',0,'Partner asks',{txt:q}),inh(1,2),sp(2,a),S(3,'r',3,'Listener repeats it back')]),art);
+ex('Self-monitor and repair',['Say the sentence.','Ask yourself: was every word clear?','If not, slow down and stress the unclear word.','Say the whole sentence again.'],'10 sentences.',L=>[['Put the cup on the table','cup … table'],['Take the blue bag to Sam','blue … bag'],['Pick up six green grapes','six … grapes']].slice(0,1+L).flatMap(([a,w])=>[inh(0,1.8),sp(0,a,2.5),S(3,'r',1,'Was it clear?',{txt:'Lips? Tongue? Word endings? Speed?'}),inh(2,1.6),sp(2,w,3),inh(3,1.6),sp(3,a,3.5),S(2,'r',3,'Better?')]),art);
+function mouthViews(c,mo,mw){const q=PL[c];boxf(418,92,170,190,'rgba(255,255,255,.96)');txt('Lips, front view',503,111,'#12343b',14,'center');
+const x=503,y=185,w=42*mw,h=40*mo;g.fillStyle='#b85c62';g.beginPath();g.ellipse(x,y,w+9,h+11,0,0,7);g.fill();if(mo>.05){g.save();g.fillStyle='#3d1414';g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill();g.clip();g.fillStyle='#fff';g.fillRect(x-w,y-h,2*w,9);g.fillStyle='#d9777c';g.beginPath();g.ellipse(x,c==='t'?y-h+12:y+h,w*.6,c==='t'?9:13,0,0,7);g.fill();if(c==='f'){g.fillStyle='#fff';g.fillRect(x-w,y-h,2*w,h*2-3)}g.restore()}else path([[x-w,y],[x+w,y]],'#5a2227',3);txt(q[2],503,268,'#0b6e75',12,'center')}
+const TG={p:[136,208,112,205,90,204],t:[137,183,113,205,90,206],s:[136,190,113,198,90,205],k:[132,214,110,200,95,180],a:[134,214,112,216,90,208],i:[132,207,113,186,90,198],u:[126,212,108,207,92,190],f:[136,208,112,205,90,204],x:[136,208,112,204,90,204]};
+function tongue(c){const[a,b,m,n,d,e]=TG[c];path([[92,218],[d-4,e+8],[d,e],[m,n],[a,b],[a-2,b+9],[132,218]],'#e0707e',0,1);if(c==='p')path([[144,191],[144,213]],'#b85c62',8);txt('Tongue',112,240,'#8a2f3c',12,'center')}
+const nP=E.length;
+const syl=(st,str,beat,cue='Speak with the beat')=>{const b=str.split(' ');return S(b.length*beat,'v',st,cue,{syl:b})};
+const set=(list,beat,extra=[])=>list.flatMap(x=>[S(2,'r',0,'Look at the beats',{syl:x.split(' '),still:1}),inh(1,1.6),syl(2,x,beat),S(1.8,'r',3,'Rest and check'),...extra]);
+ex('Syllable-timed speech',['Look at the syllable blocks.','Breathe in.','Say one syllable on each beat, all evenly.','Then relax. Keep it smooth, not choppy.'],'5 minutes. Gradually return to natural rhythm.',L=>set(['I want some tea','To day is Mon day','Please o pen the win dow'].slice(0,2+(L>0)),.8-L*.1),{});
+ex('Metronome-paced speech',['Watch the metronome swing and feel its beat.','Breathe in.','Say one syllable each time the arm reaches a side.','Rest. Speed up only if your speech stays clear.'],'5 minutes. Use a real metronome if you want an audible click.',L=>set(['I would like a drink','We are go ing home now','Please turn on the light'].slice(0,2+(L>0)),[1,.75,.55][L]),{metro:1});
+ex('Finger-tapping rhythm',['Rest your hand on your lap.','Breathe in.','Tap one finger for each syllable as you say it.','Stop tapping and rest.'],'10 phrases.',L=>set(['Good mor ning','How are you to day','I will see you to mor row'].slice(0,2+(L>0)),.75-L*.08),{tap:1});
+ex('Controlled rate practice',['Read the sentence silently.','Breathe in.','Follow the moving highlight. Do not rush ahead.','Pause, then check how clear it was.'],'Start slow, then move towards a natural rate.',L=>set(['We will meet at the sta tion','Can you bring the pa pers with you'],[1,.65,.45][L]),{});
+ex('Contrastive stress',['Listen to the question.','Breathe in.','Make the answer word longer, louder and higher.','Notice how the meaning changes.'],'Each sentence 3 times.',L=>[['Who has the red bag?','*RI^ ta has the red bag'],['What colour is the bag?','Ri ta has the *RED^ bag'],['What does Rita have?','Ri ta has the red *BAG^']].flatMap(([q,a])=>[S(3,'r',0,'Question: '+q,{syl:a.split(' '),still:1}),inh(1,1.6),syl(2,a,.7-L*.08,'Stress the big block'),S(2,'r',3,q)]),{});
+ex('Pitch and intonation practice',['Watch whether the blocks rise or fall.','Breathe in.','Let your voice follow the blocks up or down.','Compare the question with the statement.'],'5 pairs.',L=>[['You are rea_ dy_','Statement: voice falls'],['You are rea^ dy^^','Question: voice rises'],['I can not be_ lieve^^ it_','Surprise: up, then down']].slice(0,2+(L>0)).flatMap(([a,c])=>[S(2.5,'r',0,c,{syl:a.split(' '),still:1}),inh(1,1.6),syl(2,a,.75,c),S(2,'r',3,c)]),{});
+ex('Reduce equal stress',['Spot the big (strong) and small (weak) blocks.','Breathe in.','Make strong syllables longer and weak ones light and quick.','Avoid giving every syllable the same weight.'],'5 of each.',L=>set(['*BA na *BA na','a *CUP of *TEA','to *MOR row *MOR ning','I *WANT to *GO to the *MAR ket'].slice(0,2+L),.7),{tap:1});
+ex('Functional conversation rhythm',['Listen to your partner.','Pause and breathe.','Reply in short phrases, stressing the key word.','Give your partner a turn.'],'5 minutes of everyday talk.',L=>[['How are you?','I am *FINE , thank you_'],['Would you like tea?','*YES^ , with a lit tle *MILK_'],['Where are you going?','To the *SHOP , then *HOME_']].slice(0,1+L).flatMap(([q,a])=>[S(3,'r',0,'Partner: '+q),inh(1,1.6),syl(2,a,.55,'Reply naturally'),S(2.5,'r',3,'Partner’s turn')]),{});
+function beats(list,pos){const n=list.length,w=560/n;boxf(12,8,576,80,'rgba(255,255,255,.96)');list.forEach((r,j)=>{const big=r[0]==='*',hi=(r.match(/\^/g)||[]).length-(r.match(/_/g)||[]).length,t=r.replace(/[*^_]/g,''),h=big?44:30,y=(big?28:36)-hi*9,x=20+j*w,on=j===pos;boxf(x+2,y,w-4,h,on?'#0b6e75':big?'#f3c969':'#dbe8ea');txt(t,x+w/2,y+h/2+5,on?'#fff':'#12343b',Math.min(big?20:15,w*.42),'center')})}
+const grp=n=>n<nV?['Breathing',n+1]:n<nR?['Voice',n-nV+1]:n<nA?['Resonance',n-nR+1]:n<nP?['Articulation',n-nA+1]:['Prosody',n-nP+1];
+let i=0,L=0,t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0,cur=-1,seg=[],total=1;
+function build(){let at=0,lv=.25;seg=E[i].make(L);seg.forEach(s=>{s.at=at;at+=s.d;s.a=lv;lv=s.k==='i'?1:s.k==='r'?lv:s.to??.15;s.b=lv});total=at}
+const txt=(s,x,y,c,f=18,al='left')=>{g.fillStyle=c;g.font=f+'px Atkinson Hyperlegible,sans-serif';g.textAlign=al;g.fillText(s,x,y)};
+const boxf=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,8);g.fill()};
+function words(s,f){const w=s.split(' '),on=Math.floor(f*w.length*1.05);g.font='22px Atkinson Hyperlegible,sans-serif';const lines=[[]];w.forEach((x,n)=>{const l=lines[lines.length-1];if(g.measureText(l.map(q=>q[0]).concat(x).join(' ')).width>540&&l.length)lines.push([[x,n]]);else l.push([x,n])});
+boxf(12,10,576,16+lines.length*28,'rgba(255,255,255,.95)');lines.forEach((l,j)=>{let x=300-g.measureText(l.map(q=>q[0]).join(' ')).width/2;l.forEach(([q,n])=>{txt(q,x,38+j*28,f>0&&n<=on?'#0b6e75':'#5b6f74',22);x+=g.measureText(q+' ').width})})}
+function render(){const e=E[i],u=t%total,s=seg.find(x=>u<x.at+x.d)||seg[0],f=(u-s.at)/s.d,lung=s.a+(s.b-s.a)*(s.k==='i'?(1-cos(f*Math.PI))/2:f);
+g.clearRect(0,0,600,500);cam=38*D;ox=285;zoom=3.4;oy=520;
+let mo=0,mw=1;const shape=V[s.m];
+if(s.n&&s.k==='v'){[mo,mw]=N[s.m]}else if(s.k==='v'){if(shape){[mo,mw]=shape}else{mo=.15+.6*Math.abs(sin(u*8));mw=.9+.25*sin(u*5)}if(s.soft&&f<.15)mo*=.6}else if(shape&&s.cue!=='Rest'){[mo,mw]=shape}else if(s.k==='o'){mo=.2;mw=.6}
+let pc='x';if(e.art){if(s.c)pc=s.c;else if(s.k==='v'){const w=s.txt.toLowerCase().replace(/[^a-z]/g,'');pc=LM[w[Math.min(w.length-1,f*w.length|0)]]||'x'}[mo,mw]=PL[pc];if(s.k!=='v'&&!s.c)mo=s.k==='i'?.15:0;if(e.big){mo=Math.min(1.2,mo*1.4);mw*=1.1}}
+chair();const belly=Math.max(0,lung-.25);
+const o=Object.assign({},base,{p:[0,56,-6],lf:[11,6,36],rf:[-11,6,36],lh:[14,-44,24],rh:[-14,-44,24],mo,mw,bl:belly,br:e.hands?belly*.15:belly*.6});
+if(e.hands){o.lh=[5,-16,17];o.rh=[-4,-34,18+belly*7]}
+let pos=-1,ph=0;if(s.syl&&s.k==='v'&&!s.still){const q=f*s.syl.length;pos=Math.min(s.syl.length-1,q|0);ph=q-pos;const big=s.syl[pos][0]==='*';o.mo=sin(ph*Math.PI)*(big?1:.55)+.08;o.mw=1;o.hp=big?9*sin(ph*Math.PI):0}
+if(e.tap)o.rh=[-14,pos<0?-40:-44+11*Math.min(1,Math.abs(ph-.2)*2),26];
+const p=person(o);draw([p]);
+const m=pr(add(p.head,p.H([0,-6,11])));
+if(s.k==='o'||(s.k==='i'&&!e.hands&&!e.res)||(e.res&&s.k==='v'&&!s.n))for(let n=0;n<7;n++){const k=(u*.7+n/7)%1,d=s.k==='o'?k:1-k;g.fillStyle=`rgba(40,120,170,${.8*(1-d)})`;g.beginPath();g.arc(m[0]+12+d*95,m[1]+sin(n*9)*d*18,3+d*4,0,7);g.fill()}
+const loud=s.l?s.l[0]+(s.l[1]-s.l[0])*f:s.soft?.3+.2*f:.5,pitch=s.p?s.p[0]+(s.p[1]-s.p[0])*f:.5;
+const nose=pr(add(p.head,p.H([0,-2,12]))),nz=s.n&&s.k==='v';
+if(nz)for(let n=0;n<6;n++){const k=(u*.8+n/6)%1;g.fillStyle=`rgba(217,54,139,${1-k})`;g.beginPath();g.arc(nose[0]+6+k*65,nose[1]+k*25+sin(n*7)*k*10,3+k*3,0,7);g.fill()}
+if(e.res){velum(nz||s.k==='i',s.k==='i'?-1:s.k==='r'?0:1,u);if(e.tool)tool(e.tool,nz,f,nose)}
+if(e.art){velum(s.k==='i',s.k==='i'?-1:s.k==='r'?0:1,u);tongue(pc);mouthViews(pc,mo,mw)}
+if(s.k==='v')for(let n=0;n<3;n++){const k=(u*1.3+n/3)%1;g.strokeStyle=`rgba(11,110,117,${1-k})`;g.lineWidth=2+loud*5;g.beginPath();g.arc(m[0],m[1],18+k*(40+loud*90),-.55,.55);g.stroke()}
+if(e.meter)[['Pitch',pitch,500],['Loud',loud,548]].forEach(([n,v,x])=>{boxf(x,110,30,200,'#fff');g.fillStyle='rgba(60,160,90,.3)';g.fillRect(x,160,30,100);if(s.k==='v')boxf(x+4,300-v*180,22,14,'#d28b2c');txt(n,x+15,330,'#12343b',14,'center')});
+if(s.syl)beats(s.syl,pos);
+if(e.metro){const bt=[1,.75,.55][L],a=.5*cos(Math.PI*(s.k==='v'?f*s.d:u)/bt);boxf(430,110,158,200,'rgba(255,255,255,.96)');path([[470,285],[494,150],[524,150],[548,285]],'#a9763f',0,1);path([[509,268],[509+sin(a)*130,268-cos(a)*130]],'#12343b',5);boxf(509+sin(a)*85-10,268-cos(a)*85-7,20,14,'#d9368b');txt(Math.round(60/bt)+' beats a minute',509,303,'#12343b',14,'center')}
+if(s.txt)words(s.txt,s.k==='v'?f:0);
+boxf(12,392,576,100,'rgba(255,255,255,.95)');txt('Air in your lungs',24,412,'#12343b',14);txt('blue: in   green: voice   orange: out',576,412,'#5b6f74',14,'right');
+const X=v=>24+v/total*552,Y=v=>482-v*58;seg.forEach(q=>{g.strokeStyle={i:'#2878aa',v:'#2e8b57',o:'#d28b2c',r:'#9aa9ad'}[q.k];g.lineWidth=4;g.beginPath();g.moveTo(X(q.at),Y(q.a));g.lineTo(X(q.at+q.d),Y(q.b));g.stroke()});
+g.fillStyle='#12343b';g.beginPath();g.arc(X(u),Y(lung),7,0,7);g.fill();
+const c=s.cue+(s.timer?'  '+(f*s.d).toFixed(0)+' s':'');if($('cue').textContent!==c)$('cue').textContent=c;
+if(s.st!==cur){cur=s.st;[...$('steps').children].forEach((li,j)=>li.setAttribute('aria-current',j===cur))}}
+function choose(n){i=(n+E.length)%E.length;t=0;cur=-1;build();const e=E[i],[g0,num]=grp(i);$('title').textContent=g0+' '+num+'. '+e.name;cv.setAttribute('aria-label','Animated demonstration: '+e.name);
+$('steps').innerHTML='';e.steps.forEach((s,j)=>{const li=document.createElement('li');li.textContent=s;const k=seg.find(q=>q.st===j);if(k){li.className='click';li.tabIndex=0;li.onclick=li.onkeydown=v=>{if(v.type==='click'||v.key==='Enter'){const q=seg.find(q=>q.st===j);t=q.at+.01;render()}}}$('steps').append(li)});
+$('dose').textContent='Suggested practice: '+e.dose;$('stop').textContent='Stop if you feel pain, strain, dizziness or your voice gets rougher. Rest and tell your therapist.'+(e.res?' Ongoing nasal air or nasal-sounding speech needs assessment: exercises cannot fix a structural gap.':'');$('pick').value=i;$('nav').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));render()}
+E.forEach((e,n)=>{if(n===0||n===nV||n===nR||n===nA||n===nP){const h=document.createElement('b');h.textContent=n?grp(n)[0]:'Breathing for speech';$('nav').append(h)}const b=document.createElement('button');b.textContent=grp(n)[1]+'. '+e.name;b.onclick=()=>choose(n);$('nav').append(b);$('pick').add(new Option(grp(n)[0]+' '+b.textContent,n))});
+const label=()=>$('play').textContent=playing?'Pause':'Play';
+$('play').onclick=()=>{playing=!playing;label()};$('prev').onclick=()=>choose(i-1);$('next').onclick=()=>choose(i+1);$('pick').onchange=e=>choose(+e.target.value);
+$('lvl').onchange=e=>{L=+e.target.value;t=0;build();render()};$('spd').oninput=e=>speed=+e.target.value;
+
+window.addEventListener('message',ev=>{
+ const d=ev.data||{};
+ if(d.type!=='dysarthria-demo')return;
+ if(d.name){
+  const n=E.findIndex(x=>x.name===d.name);
+  if(n>=0)choose(n);
+ }
+ if(typeof d.play==='boolean'){playing=d.play;label()}
+});
+
+label();choose(0);
+(function loop(now=0){if(playing){t+=Math.min(.05,(now-last)/1000||0)*speed;render()}last=now;requestAnimationFrame(loop)})();
+</script></body></html>
