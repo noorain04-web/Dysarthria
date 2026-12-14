@@ -312,6 +312,9 @@ window.addEventListener('message',ev=>{
  if(typeof d.play==='boolean'){playing=d.play;label()}
 });
 
-label();choose(0);
+label();
+const initialExercise=new URLSearchParams(window.location.search).get('exercise');
+const initialIndex=initialExercise?E.findIndex(x=>x.name.trim()===initialExercise.trim()):-1;
+choose(initialIndex>=0?initialIndex:0);
 (function loop(now=0){if(playing){t+=Math.min(.05,(now-last)/1000||0)*speed;render()}last=now;requestAnimationFrame(loop)})();
 </script></body></html>
