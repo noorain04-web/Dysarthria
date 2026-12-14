@@ -28,8 +28,14 @@ h2{margin:0 0 8px;font-size:1.3rem}
 /* Embedded exercise panel: retain the original animated human demonstration and written steps. */
 html,body{margin:0!important;padding:0!important;background:#f3f7f7!important}
 main{max-width:none!important;padding:10px!important;display:block!important}
-header,main>div:first-of-type,.bar,.stop{display:none!important}
+header,main>div:first-of-type,.stop{display:none!important}
 section{width:100%!important}
+.bar{display:flex!important;position:sticky;bottom:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 3px 14px rgba(0,0,0,.08)}
+.bar label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.bar input[type=range]{width:120px;accent-color:var(--acc)}
+.bar button{min-height:42px}
+#stopAnim{background:var(--warnbg);color:var(--warn);border-color:var(--line);font-weight:700}
+#speedValue{font-variant-numeric:tabular-nums;min-width:3.5em}
 canvas{max-height:62vh;object-fit:contain}
 </style></head><body><main>
 <header><h1>Speech therapy exercise demonstrations</h1><p>Use these with the plan your speech therapist gave you. Sit tall, relax your shoulders and use a comfortable voice.</p></header>
@@ -38,9 +44,9 @@ canvas{max-height:62vh;object-fit:contain}
 <h2 id="title"></h2>
 <canvas id="c" width="600" height="500" role="img"></canvas>
 <p id="cue"></p>
-<div class="bar"><button id="play"></button><button id="prev">Previous</button><button id="next">Next</button>
+<div class="bar" aria-label="Animation controls"><button id="play" type="button"></button><button id="stopAnim" type="button">Stop animation</button><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button>
 <label>Level <select id="lvl"><option value="0">1 gentle</option><option value="1">2 medium</option><option value="2">3 harder</option></select></label>
-<label>Speed <input id="spd" type="range" min="0.4" max="1.4" step="0.1" value="1"></label></div>
+<label for="spd">Speed <input id="spd" type="range" min="0.4" max="1.4" step="0.1" value="1"><output id="speedValue" for="spd">1.0×</output></label></div>
 <ol id="steps"></ol>
 <p id="dose"></p>
 <p class="stop" id="stop"></p>
@@ -210,16 +216,18 @@ $('steps').innerHTML='';e.steps.forEach((s,j)=>{const li=document.createElement(
 $('dose').textContent='Suggested practice: '+e.dose;$('stop').textContent='Stop if you feel pain, strain, dizziness or your voice gets rougher. Rest and tell your therapist.'+(e.res?' Ongoing nasal air or nasal-sounding speech needs assessment: exercises cannot fix a structural gap.':'');$('pick').value=i;$('nav').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));render()}
 E.forEach((e,n)=>{if(n===0||n===nV||n===nR||n===nA||n===nP){const h=document.createElement('b');h.textContent=n?grp(n)[0]:'Breathing for speech';$('nav').append(h)}const b=document.createElement('button');b.textContent=grp(n)[1]+'. '+e.name;b.onclick=()=>choose(n);$('nav').append(b);$('pick').add(new Option(grp(n)[0]+' '+b.textContent,n))});
 const label=()=>$('play').textContent=playing?'Pause':'Play';
-$('play').onclick=()=>{playing=!playing;label()};$('prev').onclick=()=>choose(i-1);$('next').onclick=()=>choose(i+1);$('pick').onchange=e=>choose(+e.target.value);
-$('lvl').onchange=e=>{L=+e.target.value;t=0;build();render()};$('spd').oninput=e=>speed=+e.target.value;
+$('play').onclick=()=>{playing=!playing;label()};
+function stopAnimation(){playing=false;t=0;render();label()}
+$('stopAnim').onclick=stopAnimation;
+$('prev').onclick=()=>choose(i-1);$('next').onclick=()=>choose(i+1);$('pick').onchange=e=>choose(+e.target.value);
+$('lvl').onchange=e=>{L=+e.target.value;t=0;build();render()};
+$('spd').oninput=e=>{speed=+e.target.value;$('speedValue').textContent=speed.toFixed(1)+'×'};
 
 window.addEventListener('message',ev=>{
  const d=ev.data||{};
  if(d.type!=='dysarthria-demo')return;
- if(d.name){
-  const n=E.findIndex(x=>x.name===d.name);
-  if(n>=0)choose(n);
- }
+ if(d.name){const n=E.findIndex(x=>x.name===d.name);if(n>=0)choose(n)}
+ if(d.stop===true){stopAnimation();return}
  if(typeof d.play==='boolean'){playing=d.play;label()}
 });
 
