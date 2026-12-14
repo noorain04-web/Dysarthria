@@ -292,13 +292,15 @@ window.addEventListener('message',ev=>{
  let languageChanged=false;
  if(d.lang==='hi'||d.lang==='en'){languageChanged=d.lang!==lang;lang=d.lang}
  let requestedIndex=-1;
- if(typeof d.domain==='string'&&Number.isInteger(d.exerciseIndex)){
+ // The host sends the exact exercise title from its selected activity. Match that first;
+ // domain-local numeric indexes are only a fallback because the two exercise lists can differ.
+ if(typeof d.name==='string'&&d.name.trim())requestedIndex=E.findIndex(x=>x.name.trim()===d.name.trim());
+ if(requestedIndex<0&&typeof d.domain==='string'&&Number.isInteger(d.exerciseIndex)){
   const starts={respiratory:0,phonatory:nV,resonatory:nR,articulatory:nA,prosody:nP};
   const counts={respiratory:nV,phonatory:nR-nV,resonatory:nA-nR,articulatory:nP-nA,prosody:E.length-nP};
   const start=starts[d.domain],count=counts[d.domain];
   if(Number.isInteger(start)&&Number.isInteger(count)&&d.exerciseIndex>=0&&d.exerciseIndex<count)requestedIndex=start+d.exerciseIndex;
  }
- if(requestedIndex<0&&d.name){requestedIndex=E.findIndex(x=>x.name===d.name)}
  const exerciseChanged=requestedIndex>=0&&requestedIndex!==i;
  let changed=false;
  if(Number.isFinite(d.level)){const next=Math.max(0,Math.min(2,Math.round(d.level)));if(next!==L){L=next;$('lvl').value=String(L);changed=true}}
