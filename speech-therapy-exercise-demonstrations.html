@@ -291,11 +291,20 @@ window.addEventListener('message',ev=>{
  if(d.hostControls===true)document.body.classList.add('host-controls');
  let languageChanged=false;
  if(d.lang==='hi'||d.lang==='en'){languageChanged=d.lang!==lang;lang=d.lang}
- if(d.name){const n=E.findIndex(x=>x.name===d.name);if(n>=0&&n!==i)i=n}
+ let requestedIndex=-1;
+ if(typeof d.domain==='string'&&Number.isInteger(d.exerciseIndex)){
+  const starts={respiratory:0,phonatory:nV,resonatory:nR,articulatory:nA,prosody:nP};
+  const counts={respiratory:nV,phonatory:nR-nV,resonatory:nA-nR,articulatory:nP-nA,prosody:E.length-nP};
+  const start=starts[d.domain],count=counts[d.domain];
+  if(Number.isInteger(start)&&Number.isInteger(count)&&d.exerciseIndex>=0&&d.exerciseIndex<count)requestedIndex=start+d.exerciseIndex;
+ }
+ if(requestedIndex<0&&d.name){requestedIndex=E.findIndex(x=>x.name===d.name)}
+ const exerciseChanged=requestedIndex>=0&&requestedIndex!==i;
  let changed=false;
  if(Number.isFinite(d.level)){const next=Math.max(0,Math.min(2,Math.round(d.level)));if(next!==L){L=next;$('lvl').value=String(L);changed=true}}
  if(Number.isFinite(d.speed)){speed=Math.max(.4,Math.min(1.4,d.speed));$('spd').value=String(speed);$('speedValue').textContent=speed.toFixed(1)+'×'}
- if(languageChanged){document.documentElement.lang=lang;$('pick').setAttribute('aria-label',lang==='hi'?'अभ्यास चुनें':'Choose exercise');document.querySelector('header h1').textContent=demoText('Speech therapy exercise demonstrations');document.querySelector('header p').textContent=demoText('Use these with the plan your speech therapist gave you. Sit tall, relax your shoulders and use a comfortable voice.');$('play').textContent=demoText(playing?'Pause':'Play');$('stopAnim').textContent=demoText('Stop animation');$('prev').textContent=demoText('Previous');$('next').textContent=demoText('Next');$('lvl').options[0].text=demoText('1 gentle');$('lvl').options[1].text=demoText('2 medium');$('lvl').options[2].text=demoText('3 harder');document.querySelector('label[for="spd"]').firstChild.textContent=demoText('Speed')+' ';document.querySelector('label[for="lvl"]').firstChild.textContent=demoText('Level')+' ';renderNavigation();choose(i)}
+ if(languageChanged){document.documentElement.lang=lang;$('pick').setAttribute('aria-label',lang==='hi'?'अभ्यास चुनें':'Choose exercise');document.querySelector('header h1').textContent=demoText('Speech therapy exercise demonstrations');document.querySelector('header p').textContent=demoText('Use these with the plan your speech therapist gave you. Sit tall, relax your shoulders and use a comfortable voice.');$('play').textContent=demoText(playing?'Pause':'Play');$('stopAnim').textContent=demoText('Stop animation');$('prev').textContent=demoText('Previous');$('next').textContent=demoText('Next');$('lvl').options[0].text=demoText('1 gentle');$('lvl').options[1].text=demoText('2 medium');$('lvl').options[2].text=demoText('3 harder');document.querySelector('label[for="spd"]').firstChild.textContent=demoText('Speed')+' ';document.querySelector('label[for="lvl"]').firstChild.textContent=demoText('Level')+' ';renderNavigation();choose(requestedIndex>=0?requestedIndex:i)}
+ else if(exerciseChanged){playing=false;choose(requestedIndex)}
  else if(changed){t=0;build();render()}
  if(d.stop===true){stopAnimation();return}
  if(typeof d.play==='boolean'){playing=d.play;label()}
