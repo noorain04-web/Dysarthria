@@ -204,7 +204,7 @@ function renderRecords(){const box=$("records");box.innerHTML="";if(!records.len
 $("downloadBtn").onclick=()=>{const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dysarthria-practice-record.json";a.click();URL.revokeObjectURL(a.href)};
 $("printBtn").onclick=()=>window.print();
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));$("guided").classList.toggle("hidden",b.dataset.tab!=="guided");$("plan").classList.toggle("hidden",b.dataset.tab!=="plan");if(b.dataset.tab==="plan")renderRecords()});
-$("en").onclick=()=>{lang="en";renderAll()};$("hi").onclick=()=>{lang="hi";renderAll()};
+$("en").onclick=()=>{lang="en";renderAll();syncDemo(demoPlaying)};$("hi").onclick=()=>{lang="hi";renderAll();syncDemo(demoPlaying)};
 renderAll();renderRecords();
 </script>
 </body></html>
