@@ -182,7 +182,7 @@ let i=0,L=0,t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,
 function build(){let at=0,lv=.25;seg=E[i].make(L);seg.forEach(s=>{s.at=at;at+=s.d;s.a=lv;lv=s.k==='i'?1:s.k==='r'?lv:s.to??.15;s.b=lv});total=at}
 const txt=(s,x,y,c,f=18,al='left')=>{g.fillStyle=c;g.font=f+'px Atkinson Hyperlegible,sans-serif';g.textAlign=al;g.fillText(s,x,y)};
 const boxf=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,8);g.fill()};
-function words(s,f){const w=s.split(' '),on=Math.floor(f*w.length*1.05);g.font='22px Atkinson Hyperlegible,sans-serif';const lines=[[]];w.forEach((x,n)=>{const l=lines[lines.length-1];if(g.measureText(l.map(q=>q[0]).concat(x).join(' ')).width>540&&l.length)lines.push([[x,n]]);else l.push([x,n])});
+function words(s,f){if(lang==='hi'&&typeof s==='string'){s=s.split('/').map(part=>hiUi[part.trim()]||part.trim()).join('  /  ')}const w=s.split(' '),on=Math.floor(f*w.length*1.05);g.font='22px Atkinson Hyperlegible,sans-serif';const lines=[[]];w.forEach((x,n)=>{const l=lines[lines.length-1];if(g.measureText(l.map(q=>q[0]).concat(x).join(' ')).width>540&&l.length)lines.push([[x,n]]);else l.push([x,n])});
 boxf(12,10,576,16+lines.length*28,'rgba(255,255,255,.95)');lines.forEach((l,j)=>{let x=300-g.measureText(l.map(q=>q[0]).join(' ')).width/2;l.forEach(([q,n])=>{txt(q,x,38+j*28,f>0&&n<=on?'#0b6e75':'#5b6f74',22);x+=g.measureText(q+' ').width})})}
 function render(){const e=E[i],u=t%total,s=seg.find(x=>u<x.at+x.d)||seg[0],f=(u-s.at)/s.d,lung=s.a+(s.b-s.a)*(s.k==='i'?(1-cos(f*Math.PI))/2:f);
 g.clearRect(0,0,600,500);cam=38*D;ox=285;zoom=3.4;oy=520;
@@ -289,7 +289,7 @@ Object.assign(hiUi,{
  'and listened to the birds for a while.':'और कुछ देर पक्षियों की आवाज़ सुनी।',
  'Then I got ready for the day.':'फिर मैं दिन के लिए तैयार हुआ/हुई।'
 });
-function demoText(text){if(lang!=='hi')return text;if(typeof text!=='string')return text;if(hiUi[text])return hiUi[text];if(text.includes('  /  '))return text.split('  /  ').map(part=>hiUi[part]||part).join('  /  ');return text}
+function demoText(text){if(lang!=='hi')return text;if(typeof text!=='string')return text;return hiUi[text]||text}
 function localizedExercise(e){return lang==='hi'?hiDemo[e.name]||{title:e.name,steps:e.steps,dose:e.dose}:{title:e.name,steps:e.steps,dose:e.dose}}
 
 function choose(n){i=(n+E.length)%E.length;t=0;cur=-1;build();const e=E[i],loc=localizedExercise(e),[g0,num]=grp(i);$('title').textContent=(lang==='hi'?hiGroups[grp(i)[0]==='Breathing'?0:grp(i)[0]==='Voice'?1:grp(i)[0]==='Resonance'?2:grp(i)[0]==='Articulation'?3:4]:g0)+' '+num+'. '+loc.title;cv.setAttribute('aria-label',(lang==='hi'?'एनिमेटेड अभ्यास प्रदर्शन: ':'Animated demonstration: ')+loc.title);
