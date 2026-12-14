@@ -23,6 +23,7 @@ ol li::before{content:counter(s);position:absolute;left:14px;font-weight:700}
 ol li.click{cursor:pointer}
 .stop{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px}
 h2{margin:0 0 8px;font-size:1.3rem}
+.host-controls .bar{display:none!important}
 @media(max-width:760px){main{grid-template-columns:1fr}nav{display:none}#pick{display:block}}
 
 /* Embedded exercise panel: retain the original animated human demonstration and written steps. */
@@ -226,7 +227,12 @@ $('spd').oninput=e=>{speed=+e.target.value;$('speedValue').textContent=speed.toF
 window.addEventListener('message',ev=>{
  const d=ev.data||{};
  if(d.type!=='dysarthria-demo')return;
- if(d.name){const n=E.findIndex(x=>x.name===d.name);if(n>=0)choose(n)}
+ if(d.hostControls===true)document.body.classList.add('host-controls');
+ if(d.name){const n=E.findIndex(x=>x.name===d.name);if(n>=0&&n!==i)choose(n)}
+ let changed=false;
+ if(Number.isFinite(d.level)){const next=Math.max(0,Math.min(2,Math.round(d.level)));if(next!==L){L=next;$('lvl').value=String(L);changed=true}}
+ if(Number.isFinite(d.speed)){speed=Math.max(.4,Math.min(1.4,d.speed));$('spd').value=String(speed);$('speedValue').textContent=speed.toFixed(1)+'×'}
+ if(changed){t=0;build();render()}
  if(d.stop===true){stopAnimation();return}
  if(typeof d.play==='boolean'){playing=d.play;label()}
 });
